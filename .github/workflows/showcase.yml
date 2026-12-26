@@ -1,0 +1,36 @@
+name: Release Gorder showcase
+
+on:
+  push:
+    tags: ['showcase-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'ecstasoy/gorder'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: make lab-test
+      - run: node scripts/lab/package.mjs "${GITHUB_REF_NAME#showcase-v}" --release
+      - name: Publish version and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          VERSION="${tag#showcase-v}"
+          asset="dist/$tag.json"
+          (cd dist && sha256sum --check "$tag.json.sha256")
+          gh release create "$tag" "$asset" "$asset.sha256" --verify-tag \
+            --title "Gorder showcase $VERSION" --latest=false \
+            --notes "Format 1 · Commit $GITHUB_SHA · SHA-256 $(cut -d ' ' -f1 "$asset.sha256")"

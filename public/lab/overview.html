@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Overview · Gorder</title>
+  <script src="theme.js"></script>
+  <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="overview.js"></script>
+</head>
+<body>
+<header class="wrap mast">
+  <a href="https://kunhua.sh/en/" class="wordmark">kunhua.sh</a>
+  <nav aria-label="kunhua.sh">
+    <a href="https://kunhua.sh/en/posts/">Writing</a>
+    <a href="https://kunhua.sh/en/projects/" aria-current="location">Projects</a>
+    <a href="https://kunhua.sh/en/about/">About</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        <path fill="currentColor" d="M8 1.4a6.6 6.6 0 0 0 0 13.2Z"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+<main class="wrap system">
+  <!-- replay -->
+  <div class="intro">
+    <div class="eyebrow"><a href="https://github.com/ecstasoy/gorder">Gorder</a><span aria-hidden="true">·</span> Project architecture</div>
+    <h1 id="headline">System Overview</h1>
+    <p>Follow an order across four Go services, their data stores and the message broker.</p>
+    <div class="overviewLinks">
+      <button id="jumpDecisions">Design decisions ↓</button>
+      <a id="paymentReplay" data-decision="stripe" data-scenario="stripe" data-outcome="paid" data-trace="webhook">Replay Stripe payment →</a>
+    </div>
+  </div>
+  <!-- /replay -->
+  <div class="projectBar">
+    <nav class="siteNav" aria-label="Explore Gorder">
+      <a href="overview.html" aria-current="page">System Overview</a>
+      <a href="playground.html">Order</a>
+      <a href="index.html">Flash Sale</a>
+    </nav>
+    <a class="repo" href="playground.html">Place an order →</a>
+  </div>
+  <!-- replay -->
+  <div class="tabs" id="routes" role="group" aria-label="Highlight a path">
+    <button data-route="all" aria-pressed="true">All services</button>
+    <button data-route="order" aria-pressed="false">Regular order</button>
+    <button data-route="flash" aria-pressed="false">Flash sale</button>
+    <button data-route="stripe" aria-pressed="false">Stripe payment</button>
+    <button data-route="recovery" aria-pressed="false">Recovery</button>
+  </div>
+  <section class="panel architecture" aria-label="Project architecture">
+    <div class="row diagramKey">
+      <div class="legend">
+        <span><i class="swatch service"></i>Go service</span>
+        <span><i class="swatch store"></i>Storage</span>
+        <span><i class="swatch broker"></i>Messaging</span>
+        <span><i class="swatch external"></i>External</span>
+      </div>
+      <span class="micro">Project map</span>
+    </div>
+    <div class="topologyCanvas">
+      <svg id="topology" viewBox="0 0 1014 370" role="img" aria-labelledby="mapTitle mapDesc">
+        <title id="mapTitle">Gorder services and data stores</title>
+        <desc id="mapDesc">Client requests reach Order. Order uses Redis for flash sales, MongoDB for orders and Stock for MySQL inventory. RabbitMQ delivers messages to Order, Kitchen and Payment. Payment connects to Stripe Checkout.</desc>
+        <defs>
+          <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10Z"/>
+          </marker>
+          <g id="dbIcon" class="icon"><ellipse cx="0" cy="-8" rx="10" ry="4"/><path d="M-10-8V8C-10 13 10 13 10 8V-8M-10 0C-10 5 10 5 10 0"/></g>
+          <g id="serverIcon" class="icon"><rect x="-12" y="-10" width="24" height="8" rx="2"/><rect x="-12" y="2" width="24" height="8" rx="2"/><path d="M-7-6h2M-7 6h2"/></g>
+        </defs>
+        <g class="connections">
+          <g data-path="order flash"><path d="M196 184H282" data-compact="M358 88V117H146V145"/><text x="239" y="174" data-compact="translate(12 -66)">HTTP</text></g>
+          <g data-path="flash"><path d="M318 145V118H106V89" data-compact="M64 145V89"/><text x="205" y="109" data-compact="translate(-114 11)">Lua</text></g>
+          <g data-path="order flash stripe recovery"><path d="M373 145V89" data-compact="M100 225V283"/><text x="400" y="121" data-compact="translate(-265 138)">gRPC</text></g>
+          <g data-path="order flash stripe recovery"><path d="M463 48H549" data-compact="M191 324H267"/><text x="506" y="38" data-compact="translate(-277 275)">SQL</text></g>
+          <g data-path="order flash stripe recovery"><path d="M373 223V279" data-compact="M191 186H267"/><text x="340" y="255" data-compact="translate(-111 -79)">Write</text></g>
+          <g data-path="order flash stripe recovery"><path class="both" d="M464 184H549" data-compact="M9 176H-10V462H9"/><text class="wide" x="506" y="174">Events</text></g>
+          <g data-path="stripe"><path class="both" d="M731 184H816" data-compact="M100 503V559"/><text x="774" y="174" data-compact="translate(-638 362)">AMQP</text></g>
+          <g data-path="kitchen"><path d="M674 145V118H907V89" data-compact="M191 462H267"/><text x="796" y="109" data-compact="translate(-567 341)">Paid</text></g>
+          <g data-path="stripe"><path d="M850 223V252H432V223" data-compact="M10 600H-30V205H9"/><text class="wide" x="640" y="243">Checkout link · gRPC</text></g>
+          <g data-path="stripe"><path class="both" d="M907 224V279" data-compact="M191 600H267"/><text x="947" y="255" data-compact="translate(-718 333)">HTTPS</text></g>
+        </g>
+        <g class="services">
+          <g class="store" data-path="flash" transform="translate(18 10)" data-compact="translate(12 10)">
+            <rect width="176" height="76" rx="12"/><use href="#dbIcon" x="28" y="38"/>
+            <text x="52" y="33">Redis</text><text x="52" y="54">Claim limits</text>
+          </g>
+          <g class="service" data-path="order flash stripe recovery" transform="translate(285 10)" data-compact="translate(12 286)">
+            <rect width="176" height="76" rx="12"/><use href="#serverIcon" x="28" y="38"/>
+            <text x="52" y="33">Stock</text><text x="52" y="54">Reservations</text>
+          </g>
+          <g class="store" data-path="order flash stripe recovery" transform="translate(552 10)" data-compact="translate(270 286)">
+            <rect width="176" height="76" rx="12"/><use href="#dbIcon" x="28" y="38"/>
+            <text x="52" y="33">MySQL</text><text x="52" y="54">Inventory</text>
+          </g>
+          <g class="service" data-path="kitchen" transform="translate(819 10)" data-compact="translate(270 424)">
+            <rect width="176" height="76" rx="12"/><use href="#serverIcon" x="28" y="38"/>
+            <text x="52" y="33">Kitchen</text><text x="52" y="54">Preparation</text>
+          </g>
+          <g class="external" data-path="order flash" transform="translate(18 146)" data-compact="translate(270 10)">
+            <rect width="176" height="76" rx="12"/>
+            <g class="icon"><rect x="16" y="27" width="25" height="21" rx="3"/><path d="M16 33H41M21 30h1"/></g>
+            <text x="52" y="33">Client</text><text x="52" y="54">HTTP request</text>
+          </g>
+          <g class="service" data-path="order flash stripe recovery" transform="translate(285 146)" data-compact="translate(12 148)">
+            <rect width="176" height="76" rx="12"/><use href="#serverIcon" x="28" y="38"/>
+            <text x="52" y="33">Order</text><text x="52" y="54">API + workers</text>
+          </g>
+          <g class="broker" data-path="order flash stripe recovery" transform="translate(552 146)" data-compact="translate(12 424)">
+            <rect width="176" height="76" rx="12"/>
+            <g class="icon"><path d="M18 26H38M18 50H38"/><rect x="18" y="31" width="20" height="14" rx="2"/><path d="M24 31V45M32 31V45"/></g>
+            <text x="52" y="33">RabbitMQ</text><text x="52" y="54">Events + TTL</text>
+          </g>
+          <g class="service" data-path="stripe" transform="translate(819 146)" data-compact="translate(12 562)">
+            <rect width="176" height="76" rx="12"/><use href="#serverIcon" x="28" y="38"/>
+            <text x="52" y="33">Payment</text><text x="52" y="54">Checkout</text>
+          </g>
+          <g class="store" data-path="order flash stripe recovery" transform="translate(285 282)" data-compact="translate(270 148)">
+            <rect width="176" height="76" rx="12"/><use href="#dbIcon" x="28" y="38"/>
+            <text x="52" y="33">MongoDB</text><text x="52" y="54">Orders + outbox</text>
+          </g>
+          <g class="external" data-path="stripe" transform="translate(819 282)" data-compact="translate(270 562)">
+            <rect width="176" height="76" rx="12"/>
+            <g class="icon"><rect x="16" y="29" width="25" height="18" rx="3"/><path d="M17 35H40M21 41h5"/></g>
+            <text x="52" y="33">Stripe</text><text x="52" y="54">Signed webhook</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="pathInfo" aria-live="polite">
+      <div><h2 id="pathTitle">How the services connect</h2>
+        <p id="pathNote">Order manages checkout and inventory through Stock, Payment and RabbitMQ. In the full project, Kitchen consumes paid orders and reports readiness to Order over gRPC.</p>
+      </div>
+      <a id="tryPath" hidden>Flash Sale →</a>
+    </div>
+  </section>
+  <section id="decisions" tabindex="-1" aria-labelledby="decisionTitle">
+    <h2 id="decisionTitle">Design Decisions</h2>
+    <details data-decision="redis" data-scenario="repeat" data-outcome="duplicate" data-step="duplicate" data-trace="claim">
+      <summary><span>Admit one request per diner</span><small>Redis · Lua</small></summary>
+      <p>The Lua script checks the claim marker and remaining slots together. A second attempt returns −3 before it can consume another slot.</p>
+      <p class="trade"><b>Trade-off</b> A token only grants admission. If the order write fails, the worker must restore the slot and remove the marker.</p>
+      <div class="evidence"><a>Inspect a duplicate →</a><a data-code><span>Source</span> <code>client.go · L159</code></a></div>
+    </details>
+    <details data-decision="stock" data-scenario="limited" data-outcome="paid" data-step="hold" data-trace="claim">
+      <summary><span>Reserve stock before writing the order</span><small>MySQL</small></summary>
+      <p>Stock subtracts units only if enough remain. The reservation uses the order ID, so confirmation can reuse the hold without deducting stock twice.</p>
+      <p class="trade"><b>Trade-off</b> The hold ties up stock while payment is pending. A failed order or cancellation needs an explicit release.</p>
+      <div class="evidence"><a>Inspect a reservation →</a><a data-code><span>Source</span> <code>reservation_mysql_repo.go · L78</code></a></div>
+    </details>
+    <details data-decision="outbox" data-scenario="limited" data-outcome="paid" data-step="write" data-trace="claim">
+      <summary><span>Commit the order and its events together</span><small>MongoDB · Outbox</small></summary>
+      <p>Order inserts the order and appends outbox records in one MongoDB transaction. A worker can still publish them if the service stops just after commit.</p>
+      <p class="trade"><b>Trade-off</b> Delivery happens later. A retry can send an event twice, so consumers must handle duplicates.</p>
+      <div class="evidence"><a>Follow order creation →</a><a data-code><span>Source</span> <code>intake.go · L132</code></a></div>
+    </details>
+    <details data-decision="timeout" data-scenario="limited" data-outcome="timeout" data-step="cancel" data-trace="claim">
+      <summary><span>Cancel only unpaid orders</span><small>RabbitMQ · TTL</small></summary>
+      <p>RabbitMQ routes an expired message to the cancellation consumer. Order checks that payment is still pending before saving the cancellation and releasing inventory.</p>
+      <p class="trade"><b>Trade-off</b> Queue delays can postpone cancellation. Returning inventory to MySQL does not reopen a Redis slot in this sale.</p>
+      <div class="evidence"><a>Inspect a timeout →</a><a data-code><span>Source</span> <code>cancel.go · L107</code></a></div>
+    </details>
+    <details data-decision="reconcile" data-scenario="limited" data-outcome="recovery" data-step="retry" data-trace="checks">
+      <summary><span>Retry a failed inventory release</span><small>Order · Worker</small></summary>
+      <p>A test trigger blocks the first release. The worker finds the cancelled order and retries Stock.Release. Compare the failed check with the successful retry.</p>
+      <p class="trade"><b>Trade-off</b> The cancelled order still holds stock until a retry succeeds. More frequent scans reduce that delay but add database reads.</p>
+      <div class="evidence"><a>Compare retries →</a><a data-code><span>Source</span> <code>worker.go · L136</code></a></div>
+    </details>
+  </section>
+  <section class="panel runtime">
+    <div class="row">
+      <h2 id="runtimeTitle">Services</h2>
+  <!-- /replay -->
+      <button id="refresh" hidden>Refresh status ↻</button>
+  <!-- replay -->
+    </div>
+  <!-- /replay -->
+    <p id="statusNote" role="status">The offline view lists the components used by the demo. Start <code>make lab-live</code> to check the local containers.</p>
+  <!-- replay -->
+    <ul id="servicesList"></ul>
+    <p>Kitchen, Prometheus and Grafana belong to the full project. The isolated demo runs without them. Stripe is an external sandbox.</p>
+  </section>
+  <!-- /replay -->
+  <footer><a href="playground.html">Order →</a><a href="index.html">Flash Sale →</a></footer>
+</main>
+</body>
+</html>

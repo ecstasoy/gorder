@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order · Gorder</title>
+  <script src="theme.js"></script>
+  <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="orders.js"></script>
+  <script defer src="sources.js"></script>
+  <script defer src="flow.js"></script>
+  <script defer src="trace.js"></script>
+  <script defer src="playground.js"></script>
+</head>
+<body>
+<header class="wrap mast">
+  <a href="https://kunhua.sh/en/" class="wordmark">kunhua.sh</a>
+  <nav aria-label="kunhua.sh">
+    <a href="https://kunhua.sh/en/posts/">Writing</a>
+    <a href="https://kunhua.sh/en/projects/" aria-current="location">Projects</a>
+    <a href="https://kunhua.sh/en/about/">About</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        <path fill="currentColor" d="M8 1.4a6.6 6.6 0 0 0 0 13.2Z"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+<main class="wrap playground">
+  <!-- replay -->
+  <div class="intro">
+    <div class="eyebrow"><a href="https://github.com/ecstasoy/gorder">Gorder</a><span aria-hidden="true">·</span><span id="originLabel">Recorded order</span><span id="stamp"></span></div>
+    <h1 id="headline">Order</h1>
+    <p>Compare three recorded orders to see when stock is held, confirmed or released.</p>
+  </div>
+  <!-- /replay -->
+  <div class="projectBar">
+    <nav class="siteNav" aria-label="Explore Gorder">
+      <a href="overview.html">System Overview</a>
+      <a href="playground.html" aria-current="page">Order</a>
+      <a href="index.html">Flash Sale</a>
+    </nav>
+    <div class="tools">
+      <div id="modes" role="group" aria-label="Data source">
+        <button id="replayMode" aria-pressed="true">Replay</button>
+        <button id="liveMode" aria-pressed="false"><i></i>Live</button>
+      </div>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to explore the recorded orders or start a live run.</noscript>
+  <!-- replay -->
+  <div class="tabs" id="cases" role="group" aria-label="Recorded outcome" hidden>
+    <button>Paid order</button>
+    <button>Payment timeout</button>
+    <button>Out of stock</button>
+  </div>
+  <!-- /replay -->
+  <p id="orderNotice" role="alert" hidden></p>
+  <!-- replay -->
+  <div class="workspace">
+    <form id="orderForm" class="panel">
+      <div class="row"><h2>Order details</h2><span class="micro">Lunch · 1 SKU</span></div>
+      <fieldset id="orderFields" disabled>
+        <label>Quantity<input id="quantity" type="number" required min="1" max="20" value="2"></label>
+        <label>Initial stock<input id="stock" type="number" required min="0" max="20" value="5"></label>
+        <label>Payment timeout (s)<input id="seconds" type="number" required min="12" max="60" value="16"></label>
+      </fieldset>
+      <p id="formHelp"></p>
+  <!-- /replay -->
+      <div class="row orderActions">
+        <button class="primary" id="createOrder" disabled>Create order →</button>
+        <button type="button" id="adjust" hidden>Adjust in Live →</button>
+        <button type="button" id="stripeLink" aria-haspopup="dialog">Separate Stripe demo ↗</button>
+      </div>
+  <!-- replay -->
+    </form>
+    <section class="panel outcome">
+      <div class="row"><h2 id="orderTitle" role="status">Order status</h2><span id="orderBadge" class="tag"></span></div>
+      <p id="orderHint"></p>
+      <div id="stockReadout" hidden>
+        <div class="row"><span>Available stock</span><strong id="remaining"></strong></div>
+        <div id="units" aria-hidden="true"></div>
+      </div>
+  <!-- /replay -->
+      <ol class="stages" id="readySteps" hidden>
+        <li>Request a quantity from the Order API</li>
+        <li>Pay or let the reservation expire</li>
+        <li>Compare the stock checks with Jaeger</li>
+      </ol>
+  <!-- replay -->
+      <ol class="stages" id="observed"></ol>
+  <!-- /replay -->
+      <div class="row" id="paymentAction" hidden>
+        <button class="primary" id="sendPayment">Send test payment</button>
+        <span id="timeLeft"></span>
+      </div>
+  <!-- replay -->
+    </section>
+  </div>
+  <details class="panel exchange">
+    <summary>API exchange <code>POST /api/customer/:customer_id/orders</code></summary>
+    <p>Request preview and last observed response. Customer and product IDs are aliases.</p>
+    <div class="workspace">
+      <pre id="payload"></pre>
+      <pre id="response"></pre>
+    </div>
+  </details>
+  <section class="panel" id="jaeger" aria-label="Measured Jaeger spans" hidden>
+    <div class="row traceHead">
+      <div><h2>Jaeger trace</h2><p id="traceStats" role="status"></p></div>
+      <div id="traceGroups" role="group" aria-label="Traces for this order">
+        <button id="requestSpans">Order request</button>
+        <button id="paymentSpans">Payment event</button>
+      </div>
+  <!-- /replay -->
+      <a id="openTrace" target="_blank" rel="noopener noreferrer" hidden>Open Jaeger ↗</a>
+  <!-- replay -->
+    </div>
+    <div id="traceData" hidden>
+      <div class="row scopeBar">
+        <div class="tabs" id="scope" role="group" aria-label="Time range">
+          <button id="claimRange" aria-pressed="true">Creation</button>
+          <button id="fullRange" aria-pressed="false">Full trace</button>
+        </div>
+        <span id="rangeLabel"></span>
+      </div>
+      <div class="spanGrid ruler"><span>Service / operation</span><div id="ticks"></div><span>Duration</span></div>
+      <div id="waterfall" role="group" aria-label="Measured spans"></div>
+      <div id="spanDetail" class="row" aria-live="polite">
+        <div><b id="spanTitle"></b><p id="spanMeta"></p></div>
+        <button id="spanCode">View matching code →</button>
+      </div>
+      <p id="traceScope"></p>
+    </div>
+  </section>
+  <div id="mapFlow">
+    <section id="flow" class="panel" aria-labelledby="flowTitle">
+      <div class="row"><h2 id="flowTitle" tabindex="-1">Data flow</h2><span class="micro" id="flowIdentity"></span></div>
+      <p id="flowCaption"></p>
+      <svg id="diagram" role="group" aria-label="Request processing steps. Select a step to see its code."></svg>
+      <div id="codePanel">
+        <div class="explanation">
+          <div class="row">
+            <span class="micro" id="stepNumber"></span>
+            <div class="buttons">
+              <button id="stepPrev" aria-label="Previous code step">←</button>
+              <button id="stepNext" aria-label="Next code step">→</button>
+            </div>
+          </div>
+          <h3 id="stepTitle" aria-live="polite"></h3>
+          <p id="stepNote"></p>
+          <a id="stepSource" target="_blank" rel="noopener">Open on GitHub ↗</a>
+        </div>
+        <div class="snippet">
+          <div class="row"><span id="fileName"></span><span id="language"></span></div>
+          <pre tabindex="0" aria-label="Source excerpt"><code id="sourceCode"></code></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!-- /replay -->
+  <footer><a href="overview.html">System Overview</a><a href="index.html">Try a flash sale →</a></footer>
+</main>
+<dialog id="setup">
+  <h2>Run Gorder locally</h2>
+  <p>This copy contains recorded runs. For live experiments, start the isolated services from your Gorder checkout with Docker, Go and Node.js installed.</p>
+  <pre>make lab-live</pre>
+  <p>Open the local URL printed in the terminal. No Stripe credentials are needed.</p>
+  <form method="dialog" class="row">
+    <button>Back to replay</button>
+    <a href="http://127.0.0.1:9089/playground.html" target="_blank" rel="noopener noreferrer">Open live demo ↗</a>
+  </form>
+</dialog>
+<dialog id="stripeSetup">
+  <h2>Stripe test checkout</h2>
+  <p>The separate Stripe demo creates a new order for one $1 sandbox item. It verifies the signed payment callback and the inventory hold. No real money moves.</p>
+  <p>With the Stripe CLI installed and <code>STRIPE_KEY</code> set to a test key, run this from the project directory.</p>
+  <pre>make lab-stripe</pre>
+  <form method="dialog" class="row">
+    <button>Close</button>
+    <a href="http://127.0.0.1:9098/" target="_blank" rel="noopener noreferrer">Open Stripe demo ↗</a>
+  </form>
+</dialog>
+</body>
+</html>

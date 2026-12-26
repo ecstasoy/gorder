@@ -1,0 +1,4 @@
+/dist/showcase/
+/dist/.showcase-*/
+/dist/showcase-v*.json
+/dist/showcase-v*.json.sha256

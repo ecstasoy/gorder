@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay 100 competing requests through Gorder's Go order and stock services. Inspect the results and check inventory.">
+  <title>Flash Sale · Gorder</title>
+  <script src="theme.js"></script>
+  <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="run.js"></script>
+  <script defer src="stripe-run.js"></script>
+  <script defer src="replay-links.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="sources.js"></script>
+  <script defer src="flow.js"></script>
+  <script defer src="trace.js"></script>
+  <script defer src="journey.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="live.js"></script>
+</head>
+<body>
+<header class="wrap mast">
+  <a href="https://kunhua.sh/en/" class="wordmark">kunhua.sh</a>
+  <nav aria-label="kunhua.sh">
+    <a href="https://kunhua.sh/en/posts/">Writing</a>
+    <a href="https://kunhua.sh/en/projects/" aria-current="location">Projects</a>
+    <a href="https://kunhua.sh/en/about/">About</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        <path fill="currentColor" d="M8 1.4a6.6 6.6 0 0 0 0 13.2Z"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+<main class="wrap">
+  <!-- replay -->
+  <div class="intro">
+    <div class="eyebrow"><a href="https://github.com/ecstasoy/gorder">Gorder</a><span aria-hidden="true">·</span> <span id="originLabel">Recorded run</span> <span id="stamp"></span></div>
+    <h1 id="headline">Inventory under load</h1>
+    <p id="subtitle">Follow concurrent orders from the first stock check to payment or cancellation.</p>
+  </div>
+  <!-- /replay -->
+  <div class="projectBar">
+    <nav class="siteNav" aria-label="Explore Gorder">
+      <a href="overview.html">System Overview</a>
+      <a href="playground.html">Order</a>
+      <a href="index.html" aria-current="page">Flash Sale</a>
+    </nav>
+    <div class="tools">
+      <div id="modes" role="group" aria-label="Data source">
+        <button id="replayMode" aria-pressed="true">Replay</button>
+        <button id="liveMode" aria-pressed="false"><i></i>Live</button>
+        <button id="stripeMode" aria-haspopup="dialog">Stripe setup</button>
+      </div>
+      <a href="#flow" id="flowLink">Data flow</a>
+      <a id="verifyLink" href="#verification">Verification</a>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to inspect the recording. The README includes a static summary.</noscript>
+  <p id="error" role="alert" hidden>Recording unavailable or inconsistent. No result can be verified. Check run.js or capture a new run.</p>
+  <!-- replay -->
+  <div id="lab" hidden>
+    <div class="experimentBar">
+      <div class="tabs" id="scenarios" role="group" aria-label="Experiment">
+        <button>Limited stock</button>
+        <button>Repeat claims</button>
+        <button>Failed write</button>
+        <button id="stripeReplay">Stripe payment</button>
+      </div>
+  <!-- /replay -->
+      <div class="row" id="runControls" hidden>
+        <select id="provider" aria-label="Payment method">
+          <option value="stripe">Stripe test · $1</option>
+          <option value="quick">Quick demo</option>
+        </select>
+        <button id="launch" disabled>Run experiment →</button>
+      </div>
+  <!-- replay -->
+    </div>
+    <p class="micro" id="parameters" hidden></p>
+    <button id="showCallback" hidden></button>
+  <!-- /replay -->
+    <details id="tuning" hidden>
+      <summary><b>Parameters</b> <span id="parameterSummary"></span></summary>
+      <p id="recordedInputs" hidden>Replay keeps the original inputs and results. <button id="configureLive">Adjust in Live →</button></p>
+      <form id="settings">
+        <fieldset id="settingsFields">
+          <label>Requests<input name="requests" type="number" min="10" max="200" required value="100"></label>
+          <label>Max concurrent<input name="concurrency" type="number" min="1" max="100" required value="100"></label>
+          <label>Initial stock<input name="quota" type="number" min="4" max="20" required value="12"></label>
+          <label id="dinerSetting">Unique diners<input name="diners" type="number" min="3" max="12" required value="10"></label>
+          <label id="timeSetting">Payment timeout (sec)<input name="seconds" type="number" min="12" max="60" required value="16"></label>
+          <button type="button" id="resetSettings">Reset defaults</button>
+        </fieldset>
+        <p id="limits"></p>
+      </form>
+    </details>
+    <div id="liveNotice" role="status" hidden></div>
+    <details id="liveSummary" hidden>
+      <summary id="liveSummaryTitle"></summary>
+      <ol id="finalStages" class="stages"></ol>
+    </details>
+    <div id="watch" class="workspace" hidden>
+      <section class="map panel">
+        <div class="row"><h2>Request map</h2><span id="replies" class="micro"></span></div>
+        <div class="request-grid" id="liveGrid" role="group" aria-label="Live requests"></div>
+        <div id="liveLegend" class="legend"></div>
+        <div class="figures">
+          <div>Accepted<b id="liveAccepted">–</b></div>
+          <div>Rejected<b id="liveRejected">–</b></div>
+          <div>Created<b id="liveCreated">–</b></div>
+        </div>
+      </section>
+      <div class="summary">
+        <section class="panel" id="control">
+          <div class="row"><h2 id="liveTitle" aria-live="polite"></h2><span class="micro" id="countdown"></span></div>
+          <p id="liveHint"></p>
+          <div id="paymentControls" hidden>
+            <select id="payOrder" aria-label="Order for test payment"></select>
+            <button id="pay">Send test payment</button>
+            <button id="cancelRun" hidden>End run</button>
+          </div>
+          <a id="liveJaeger" target="_blank" rel="noopener noreferrer" hidden>Open claim in Jaeger ↗</a>
+          <div id="liveStock">
+            <div>Redis slots left<b id="redisNow">–</b></div>
+            <div>MySQL stock left<b id="mysqlNow">–</b></div>
+          </div>
+        </section>
+        <section class="panel" id="observations">
+          <div class="row"><h2>Service activity</h2><span class="micro" id="services">Order + Stock</span></div>
+          <ol id="stages" class="stages"></ol>
+        </section>
+      </div>
+    </div>
+  <!-- replay -->
+    <div class="workspace" id="overview">
+      <section class="map panel">
+        <div class="row">
+          <h2>Request map</h2>
+          <span class="micro" id="phase"></span>
+        </div>
+        <div class="request-grid" id="grid" role="group" aria-label="Requests. Use arrow keys to move between requests."></div>
+        <div class="legend" id="mapLegend">
+          <span><i class="swatch sent"></i> Sent</span>
+          <span><i class="swatch accepted"></i> Accepted</span>
+          <span><i class="swatch created"></i> Created</span>
+          <span id="rejectLegend"><i class="swatch sold_out"></i> Sold out</span>
+          <span id="failLegend" hidden><i class="swatch failed"></i> Failed</span>
+        </div>
+        <div class="row mapTools">
+          <a id="selection" href="#request"></a>
+          <form id="jump"><label for="jumpTo">Go to #</label><input type="number" id="jumpTo" inputmode="numeric" min="1" required><button>Go</button></form>
+        </div>
+        <div class="playback">
+          <button id="play">
+            <svg width="15" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="icon" fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>
+            <span>Replay</span>
+          </button>
+          <div class="track">
+            <div class="row"><output id="time" for="seek"></output><span id="rate"></span></div>
+            <input id="seek" type="range" min="0" step="1" aria-label="Elapsed time in milliseconds">
+          </div>
+        </div>
+        <div id="markers" aria-label="Jump to an observation"></div>
+      </section>
+      <div class="summary">
+        <section class="totals panel">
+          <div class="row"><h2>Orders created</h2><span class="tag" id="verdict"></span></div>
+          <div class="amount"><strong id="count"></strong><span id="capacity"></span></div>
+          <div id="meter" aria-hidden="true"></div>
+          <div class="figures">
+            <div>Accepted<b id="accepted"></b></div>
+            <div><span id="rejectLabel">Sold out</span><b id="refused"></b></div>
+            <div><span id="pendingLabel">Awaiting ID</span><b id="processing"></b></div>
+          </div>
+          <p id="insight"></p>
+        </section>
+        <section id="request" class="inspector panel">
+          <div class="row">
+            <h2>Request <span id="number" aria-live="polite"></span></h2>
+            <div class="buttons">
+              <button id="prev" aria-label="Previous request">←</button>
+              <button id="next" aria-label="Next request">→</button>
+            </div>
+          </div>
+          <ol id="history"></ol>
+          <p id="note"></p>
+          <div class="row actions">
+            <button id="source">Code &amp; flow ↓</button>
+            <button id="compare"></button>
+            <button id="trace"></button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div id="mapFlow">
+      <section id="flow" class="panel" aria-labelledby="flowTitle">
+        <div class="row"><h2 id="flowTitle" tabindex="-1">Data flow</h2><span class="micro" id="flowIdentity"></span></div>
+        <p id="flowCaption"></p>
+        <svg id="diagram" role="group" aria-label="Request processing steps. Select a step to see its code."></svg>
+        <div id="codePanel">
+          <div class="explanation">
+            <div class="row">
+              <span class="micro" id="stepNumber"></span>
+              <div class="buttons">
+                <button id="stepPrev" aria-label="Previous code step">←</button>
+                <button id="stepNext" aria-label="Next code step">→</button>
+              </div>
+            </div>
+            <h3 id="stepTitle" aria-live="polite"></h3>
+            <p id="stepNote"></p>
+            <a id="stepSource" target="_blank" rel="noopener">Open on GitHub ↗</a>
+          </div>
+          <div class="snippet">
+            <div class="row"><span id="fileName"></span><span id="language"></span></div>
+            <pre tabindex="0" aria-label="Source excerpt"><code id="sourceCode"></code></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section id="journey" class="panel" hidden>
+      <div class="row">
+        <button id="back" title="Back to request map (Esc)">← Request map</button>
+        <span id="identity" class="micro" aria-live="polite"></span>
+        <div class="buttons">
+          <button id="tracePrev" aria-label="Trace previous request">←</button>
+          <button id="traceNext" aria-label="Trace next request">→</button>
+        </div>
+      </div>
+      <div class="shareReplay">
+        <a id="decisionBack" hidden></a>
+        <button id="copyReplay" aria-live="polite" hidden>Copy replay link</button>
+        <input id="shareURL" readonly aria-label="Replay link" hidden>
+      </div>
+      <h2 id="journeyTitle" tabindex="-1"></h2>
+      <p id="context"></p>
+      <div class="tabs" id="paths" role="group" aria-label="Compare recorded orders"></div>
+      <div id="inspectTabs" role="group" aria-label="Inspect this request">
+        <button data-panel="jaeger" aria-pressed="true">Jaeger trace</button>
+        <button data-panel="traceFlow" aria-pressed="false">Code &amp; flow</button>
+        <button data-panel="events" aria-pressed="false">Events</button>
+      </div>
+      <section id="jaeger" aria-label="Measured Jaeger spans">
+        <div class="row" id="tracePicker" hidden>
+          <div id="traceGroups" role="group" aria-label="Traces for this order"></div>
+          <select id="traceAttempt" aria-label="Trace attempt" hidden></select>
+        </div>
+        <p id="traceNotice" role="status" hidden></p>
+        <div class="row traceHead">
+          <div><b id="traceOrigin"></b><p id="traceStats" role="status"></p></div>
+  <!-- /replay -->
+          <div class="row traceActions">
+            <button id="retryTrace" hidden>Retry</button>
+            <button id="copyTrace" hidden>Copy trace ID</button>
+            <a id="openTrace" target="_blank" rel="noopener noreferrer" hidden>Open Jaeger ↗</a>
+          </div>
+  <!-- replay -->
+        </div>
+        <div id="traceData" hidden>
+          <div class="row scopeBar">
+            <div class="tabs" id="scope" role="group" aria-label="Time range">
+              <button id="claimRange" aria-pressed="true">Claim</button>
+              <button id="fullRange" aria-pressed="false">Full trace</button>
+            </div>
+            <span id="rangeLabel"></span>
+          </div>
+          <div class="spanGrid ruler"><span>Service / operation</span><div id="ticks"></div><span>Duration</span></div>
+          <div id="waterfall" role="group" aria-label="Measured spans"></div>
+          <div id="spanDetail" class="row" aria-live="polite">
+            <div><b id="spanTitle"></b><p id="spanMeta"></p></div>
+            <button id="spanCode">View matching code →</button>
+          </div>
+          <p id="traceScope"></p>
+        </div>
+      </section>
+      <div id="traceFlow" hidden><a id="codeBack" hidden></a></div>
+      <div id="events" hidden>
+        <h3 class="timelineHeading">Observed events</h3>
+        <p>Times start at the beginning of the run and include polling and database reads.</p>
+        <ol id="timeline"></ol>
+        <div id="conclusion"></div>
+      </div>
+    </section>
+    <section id="verification" class="panel">
+      <div class="row"><h2>How we checked the result</h2><span class="micro">Before payment</span></div>
+      <div id="checks"></div>
+      <details>
+        <summary>Run conditions &amp; source code</summary>
+        <p id="conditions"></p>
+        <p>The request map and events show client observations, including polling delay. Snapshot times show when the collector finished reading both databases and Redis. The Jaeger waterfall uses each span’s recorded start and duration.</p>
+        <p>Order and Stock ran with Redis, RabbitMQ, MongoDB and MySQL in an isolated Docker Compose project. The product catalog used a local lunch fixture. Numbers identify diners and orders only within this run.</p>
+        <p id="method"></p>
+        <div id="references"></div>
+      </details>
+    </section>
+  <!-- /replay -->
+    <footer><a href="https://github.com/ecstasoy/gorder" target="_blank" rel="noopener">Gorder ↗</a> <span id="version"></span> <a id="download" href="run.js" download>Download recording ↓</a></footer>
+  <!-- replay -->
+  </div>
+  <!-- /replay -->
+</main>
+<dialog id="setup">
+  <h2>Run Gorder locally</h2>
+  <p>This copy contains recorded runs. For live experiments, start the isolated services from your Gorder checkout with Docker, Go and Node.js installed.</p>
+  <pre>make lab-live</pre>
+  <p>Open the local URL printed in the terminal. No Stripe credentials are needed.</p>
+  <form method="dialog" class="row">
+    <button>Back to replay</button>
+    <a href="http://127.0.0.1:9089/" target="_blank" rel="noopener noreferrer">Open live demo ↗</a>
+  </form>
+</dialog>
+<dialog id="stripeSetup">
+  <h2>Try Stripe Checkout</h2>
+  <p>Pay for one winning order in any live flash sale. Stripe hosts the $1 test checkout. No real money moves.</p>
+  <p>Install the Stripe CLI, set <code>STRIPE_KEY</code> to your test key and start the live demo. Select <b>Stripe test</b> before running an experiment.</p>
+  <pre>make lab-live LAB_STRIPE=1</pre>
+  <form method="dialog" class="row">
+    <button>Close</button>
+    <a href="http://127.0.0.1:9089/" target="_blank" rel="noopener noreferrer">Open live demo ↗</a>
+  </form>
+</dialog>
+</body>
+</html>

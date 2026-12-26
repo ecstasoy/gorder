@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorder · Embed preview</title>
+<style>
+  body { margin: 0 auto; padding: 0 0 64px; width: min(820px, 90%); font: 14px system-ui; color: #191817; background: white }
+  [data-theme="dark"] body { color: #eeeae4; background: #191817 }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 24px 0 46px; padding-bottom: 14px; border-bottom: 1px solid #8886 }
+  a, button { color: inherit; font: inherit; text-decoration: none }
+  a[aria-current], a:hover { text-decoration: underline; text-underline-offset: 5px }
+  button { margin-left: auto; border: 0; padding: 6px; background: transparent; cursor: pointer }
+</style>
+<nav aria-label="Preview pages">
+  <a href="?page=overview">Overview</a>
+  <a href="?page=playground">Order</a>
+  <a href="?page=flash-sale">Flash Sale</a>
+  <button>Switch theme</button>
+</nav>
+<main><p role="status">Loading the recording…</p></main>
+<script type="module" src="preview.mjs"></script>
+</html>

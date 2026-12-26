@@ -1,0 +1,144 @@
+.siteNav, .tools { display: flex; align-items: center; gap: 22px; white-space: nowrap }
+.siteNav a { font-size: 15px; padding-block: 6px }
+.siteNav a[aria-current] { font-weight: 600 }
+.tools { gap: 16px; font-size: 13px }
+.tools a { color: var(--muted) }
+.tools a:hover { color: var(--accent) }
+body:has(#journey:not([hidden])) main.wrap { padding-top: 36px }
+@media (max-width: 930px) {
+  .siteNav { gap: 16px }
+  #flowLink, #verifyLink { display: none }
+}
+@media (max-width: 720px) {
+  .siteNav { justify-content: space-between; width: 100%; gap: 6px }
+  .siteNav a { font-size: clamp(11px, 3.35vw, 15px) }
+  .projectBar { margin-bottom: 20px; gap: 8px; padding-bottom: 10px }
+  .tools { width: 100%; justify-content: space-between }
+  .repo { display: none }
+  #modes { margin-left: -6px }
+}
+@media (max-width: 480px) {
+  #modes button { font-size: 13px; padding-inline: 7px }
+}
+@media (max-width: 360px) {
+  .siteNav a { font-size: clamp(10.5px, 3.35vw, 12px) }
+}
+
+/* Regular order */
+#orderForm { display: flex; flex-direction: column }
+#orderFields { display: grid; grid-template-columns: 1fr 1fr 1.45fr; border: 0; margin: 19px 0 14px; padding: 0; min-width: 0; gap: 12px }
+#orderFields label { font-size: 13px; color: var(--soft); font-weight: 550; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: space-between }
+#orderFields input { padding: 9px 10px; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); font: 600 17px/1.35 var(--mono); width: 100%; color: var(--ink) }
+#orderFields input:disabled { background: var(--wash); border-color: var(--edge); opacity: 1; -webkit-text-fill-color: var(--ink) }
+#orderFields input:invalid { border-color: var(--warn) }
+#formHelp, #orderHint, .orderActions, #stockReadout, #paymentAction { font-size: 14px }
+#formHelp { margin-bottom: 20px }
+#orderHint { margin-top: 8px }
+.orderActions { margin-top: auto; flex-wrap: wrap }
+.primary, #adjust { background: var(--accent); color: var(--paper); padding: 11px 18px; border-radius: 4px; font-size: 14px }
+.primary:hover, #adjust:hover { background: var(--hover) }
+.primary:disabled { cursor: wait; opacity: .6 }
+#stripeLink, #timeLeft { font-size: 13px }
+.outcome .row { flex-wrap: wrap }
+#stockReadout { margin-top: 14px; color: var(--soft) }
+#remaining { color: var(--accent); font: 600 18px var(--mono) }
+#units { display: flex; gap: 4px; margin-top: 7px }
+#units i { flex: 1; height: 8px; border-radius: 4px; background: var(--stock) }
+#units .held { background: var(--payment) }
+#units .confirmed { background: var(--edge) }
+#paymentAction { margin-top: 8px }
+#orderNotice { color: var(--warn); margin-bottom: 12px }
+.playground #jaeger { margin-top: 30px }
+.playground .traceHead { flex-wrap: wrap }
+.playground .traceHead a { font-size: 14px }
+.exchange { margin-top: 32px; padding-block: 15px; border-bottom: 1px solid var(--edge) }
+.exchange summary { color: var(--accent) }
+.exchange code { margin-left: 12px; color: var(--soft); font: 12px var(--mono); overflow-wrap: anywhere }
+.exchange pre { font: 13px/1.55 var(--mono); background: var(--wash); margin: 14px 0 0; padding: 14px; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0 }
+@media (max-width: 480px) {
+  #orderFields { gap: 8px; grid-template-columns: .95fr 1fr 1.3fr }
+  #orderFields label { font-size: 12px }
+  .exchange code { display: block; margin: 7px 0 0; font-size: 11px }
+  .orderActions { gap: 9px }
+  #stripeLink { font-size: 12px }
+  .primary, #adjust { padding-inline: 12px; font-size: 13px }
+}
+
+/* Project diagram and local Compose inventory */
+.diagramKey { flex-wrap: wrap; padding-bottom: 14px }
+.diagramKey .swatch { background: var(--fill); border: 1px solid var(--stroke); width: 12px; height: 12px }
+.architecture .service { --fill: var(--tint); --stroke: var(--accent); color: var(--accent) }
+.architecture .store { --fill: var(--stock-bg); --stroke: var(--stock); color: var(--stock) }
+.architecture .broker { --fill: var(--payment-bg); --stroke: var(--payment); color: var(--payment) }
+.architecture .external { --fill: var(--wash); --stroke: var(--rule); color: var(--soft) }
+#tip path { fill: var(--muted) }
+.topologyCanvas { background: radial-gradient(var(--edge) .8px, transparent 1px) 0 0 / 17px 17px; padding-block: 6px }
+#topology { display: block; width: 100% }
+.connections path { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; marker-end: url(#tip) }
+.connections path.both { marker-start: url(#tip) }
+.connections text { text-anchor: middle; font: 550 13px var(--mono); fill: var(--soft); paint-order: stroke; stroke: var(--paper); stroke-width: 5px }
+.services > g > rect { fill: var(--fill); stroke: var(--stroke); stroke-width: 1.3 }
+.services text { fill: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -.03em }
+.services text + text { font-size: 13px; font-weight: 450; fill: var(--soft); letter-spacing: -.01em }
+#topology .icon, #topology use { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+#topology .muted { opacity: .23 }
+.pathInfo { border-top: 1px solid var(--edge); padding-top: 17px; margin-top: 13px; display: flex; align-items: center; justify-content: space-between; gap: 30px }
+.pathInfo h2 { font-size: 22px }
+.pathInfo p, .runtime p { font-size: 15px; margin-top: 7px }
+.pathInfo a { font-size: 14px; white-space: nowrap }
+.runtime { margin-top: 54px }
+#refresh { font-size: 14px }
+#servicesList { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 26px; margin: 16px 0 }
+#servicesList li { border-top: 1px solid var(--edge); padding: 12px 0; display: grid; align-items: center; grid-template-columns: 1fr auto }
+#servicesList p { grid-row: 2; grid-column: 1 / -1; font-size: 13px }
+#servicesList .tag { font-size: 12px; padding: 3px 9px; background: var(--wash); color: var(--soft) }
+#servicesList .healthy { color: var(--stock); background: var(--stock-bg) }
+#servicesList .running { color: var(--accent); background: var(--tint) }
+#servicesList :is(.unhealthy, .missing, .stopped) { color: var(--warn); background: var(--warn-bg) }
+@media (max-width: 900px) {
+  #servicesList { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .pathInfo { flex-direction: column; gap: 9px; align-items: flex-start }
+  .diagramKey .micro { display: none }
+  .diagramKey .legend { gap: 10px; justify-content: flex-start }
+}
+@media (max-width: 550px) {
+  #servicesList { grid-template-columns: 1fr }
+  #servicesList p { font-size: 12px }
+  .runtime .row { flex-wrap: wrap }
+}
+
+.playground #openTrace { padding: 7px 12px; border-radius: 4px }
+@media (max-width: 900px) {
+  #topology { --compact: 1; min-width: 0; max-width: 500px; margin-inline: auto }
+  #topology .services use, #topology .services .icon { display: none }
+  .services text { text-anchor: middle; transform: translateX(36px); font-size: 21px }
+  .services text + text { font-size: 16px }
+  .connections text { font-size: 15px }
+  .connections .wide { display: none }
+}
+
+.overviewLinks, .evidence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 24px; font-size: 15px }
+.overviewLinks { margin-top: 18px }
+.overviewLinks a, #decisions, #decisions details { scroll-margin-top: 40px }
+#decisions { margin-top: 50px }
+#decisions:focus { outline: none }
+#decisions h2 { margin-bottom: 16px }
+#decisions details { font-size: 16px; margin: 0; padding: 0; border-top: 1px solid var(--edge) }
+#decisions details:last-child { border-bottom: 1px solid var(--edge) }
+#decisions summary { cursor: pointer; display: grid; grid-template-columns: 1fr auto 16px; align-items: center; gap: 14px; padding: 17px 0; color: var(--ink); font-weight: 600 }
+#decisions summary::-webkit-details-marker { display: none }
+#decisions summary::after { content: '+'; text-align: center; color: var(--accent); font: 20px/1 var(--mono) }
+#decisions details[open] summary::after { content: '−' }
+#decisions summary:is(:hover,:focus-visible), #decisions details[open] summary { color: var(--accent) }
+#decisions small, .evidence code { font: 13px/1.5 var(--mono); color: var(--muted) }
+#decisions p { font-size: 15px; max-width: 72ch; margin: 0 0 10px }
+#decisions .trade b { color: var(--ink); margin-right: 5px }
+.evidence { margin: 16px 0 22px; gap: 8px 24px; font-size: 14px }
+.evidence code { color: inherit; margin-left: 4px; overflow-wrap: anywhere }
+@media (max-width: 560px) {
+  .overviewLinks { gap: 8px 16px; font-size: 14px }
+  #decisions summary { grid-template-columns: 1fr auto; gap: 5px; padding: 15px 0 }
+  #decisions summary small { grid-column: 1 }
+  #decisions summary::after { grid-column: 2; grid-row: 1 / 3 }
+  .evidence { flex-direction: column }
+}

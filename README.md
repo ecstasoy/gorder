@@ -2,6 +2,21 @@
 
 A distributed microservices order processing system built with Go, demonstrating DDD (Domain-Driven Design) and hexagonal architecture patterns.
 
+## Replay the recorded experiments
+
+[System overview](https://kunhua.sh/en/projects/gorder/), [orders](https://kunhua.sh/en/projects/gorder/playground/) and [flash sales](https://kunhua.sh/en/projects/gorder/flash-sale/) share a static, bilingual replay. A recorded Stripe sandbox callback and the later inventory checks are separate traces for one order. There is no payment or order submission in the export.
+
+Run `make lab-preview` with Node.js 22 and Python 3, then open the printed URL.
+The checked-in capture inputs come from a modified checkout at `fb97455`.
+The source excerpts were verified against that working tree before packaging.
+The replay keeps the original recording flags and omits unverified GitHub line links.
+`make lab-test` checks the public fields, trace relationships and reviewed source digest.
+
+To preview a package, run `make lab-package VERSION=0.3.0-local.1`.
+A `showcase-vX.Y.Z` tag runs the offline tests, builds from that commit and
+publishes the versioned JSON package with its SHA-256 file. The site independently
+pins the reviewed package. Packaging does not start any backend or require credentials.
+
 ## Architecture
 
 ```
