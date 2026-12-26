@@ -29,7 +29,7 @@ function showJourney(run, paths, index, github, code, original = run.requests[in
   $('identity').textContent = msg('Request #{0} / {1} / 1 lunch', pad(index + 1), order ? msg('Order #{0}', pad(order)) : msg('No order'));
   $('journeyTitle').textContent = titles[path];
   $('context').textContent = rejected ? msg('The API rejected this request before publishing a message. No order or inventory hold was created.') : order
-    ? stripe && path === 'paid' ? msg('This $1 sandbox checkout was verified by Payment. Compare the request, signed callback and later checks for this order.')
+    ? stripe && path === 'paid' ? msg('$1 sandbox payment · Signature verified · Stock confirmed')
       : msg('Select an order to compare payment, cancellation and inventory recovery in this run.')
     : msg('MongoDB rejected this order after inventory was reserved. Both the reservation and the activity slot needed to be returned.');
   $('paths').replaceChildren();

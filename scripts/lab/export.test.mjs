@@ -116,7 +116,7 @@ test('all package paths resolve below an arbitrary prefix and only declared file
     for (const [key, path] of Object.entries(entry.data)) {
       const value = JSON.parse(asset(path));
       assert.deepEqual(value, data[key]);
-      if (key !== 'labSources') assert.deepEqual(entry[key === 'stripeRecording' ? key : 'recording'], { revision: value.revision, modified: value.modified });
+      if (key !== 'labSources') assert.deepEqual(entry[key === 'orderRecording' ? 'recording' : key], { revision: value.revision, modified: value.modified });
     }
   }
   assert.deepEqual(seen, new Set(files.keys()));

@@ -44,6 +44,7 @@ function exampleURL(example, code = false) {
   const url = new URL(pageLinks['flash-sale'], document.baseURI);
   const { scenario, outcome, trace, decision, step } = example.dataset;
   url.searchParams.set('scenario', scenario);
+  if (example.dataset.record) url.searchParams.set('record', example.dataset.record);
   url.searchParams.set('example', outcome);
   url.searchParams.set('trace', trace ?? 'claim');
   url.searchParams.set('from', decision);

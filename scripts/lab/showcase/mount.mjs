@@ -88,7 +88,8 @@ export function mount(container, { page, baseURL = new URL('./', import.meta.url
     const msg = (text, ...values) => (Object.hasOwn(translations, text) ? translations[text] : text)
       .replace(/\{(\d+)\}/g, (_, n) => values[n]);
     function showSource(recording) {
-      const metadata = recording === data.stripeRecording ? entry.stripeRecording : entry.recording;
+      const metadata = recording === data.stripeFullRecording ? entry.stripeFullRecording
+        : recording === data.stripeRecording ? entry.stripeRecording : entry.recording;
       const linkSource = matchesSource(recording, { recording: metadata }, manifest.source);
       const revision = recording.revision.slice(0, 7);
       const build = manifest.source.revision?.slice(0, 7);

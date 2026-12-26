@@ -217,9 +217,9 @@ footer a { color: var(--muted) }
 .shareReplay { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; margin-top: 14px }
 .shareReplay:not(:has(:not([hidden]))) { display: none }
 #copyReplay { margin-left: auto }
-#showCallback { display: block; margin: 12px 0 22px; font-size: 15px; text-align: left }
-#parameters:has(+ #showCallback:not([hidden])) { margin-bottom: 0 }
-body:has(#journey:not([hidden])) #showCallback { display: none }
+.recordBar { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; justify-content: space-between }
+.recordBar:has(#recordPicker:not([hidden])) { margin-bottom: 12px }
+#showCallback { font-size: 14px; text-align: left; padding-block: 6px }
 #traceFlow { display: flex; flex-direction: column }
 #codeBack { order: 1; align-self: flex-start; margin-top: 14px; font-size: 14px }
 #shareURL { width: 100%; font: 13px var(--mono); padding: 8px; background: var(--wash); color: var(--ink); border: 1px solid var(--edge) }
@@ -512,7 +512,9 @@ body:has(#journey:not([hidden])) #showCallback { display: none }
 #settingsFields input:disabled, #provider:disabled { opacity: .75 }
 
 /* Keep the current request and the three kinds of evidence together. */
-body:has(#journey:not([hidden])) :is(.intro, .experimentBar, #tuning, #liveSummary, #flowLink, #verifyLink, #verification) { display: none }
+body:has(#journey:not([hidden])) :is(.intro, .experimentBar, .recordBar, #tuning, #liveSummary, #flowLink, #verifyLink, #verification) { display: none }
+#recordPicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--soft); font-size: 14px }
+#stripeRecord { max-width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 7px }
 #journey { margin-top: 20px; scroll-margin: 16px }
 #journey > .row { justify-content: flex-start }
 #journey > .row .buttons { margin-left: auto }

@@ -7,12 +7,12 @@ import { pathToFileURL } from 'node:url';
 import { parseRecording, publicData, validateRecording } from './public-data.mjs';
 import { saveStripeRecording } from './stripe-recording.mjs';
 import { buildPackage } from './export.mjs';
-import { replayTarget } from '../../public/lab/replay-links.js';
+import { replayTarget, stripeSelection } from '../../public/lab/replay-links.js';
 import { flowPath } from '../../public/lab/flow.js';
 import { verify } from '../../public/lab/replay.js';
 import { spanStep, traceGroups } from '../../public/lab/trace.js';
 
-const { stripeRecording, recording, labSources } = publicData(new URL('../../public/lab/', import.meta.url));
+const { stripeRecording, stripeFullRecording, recording, labSources } = publicData(new URL('../../public/lab/', import.meta.url));
 const [stripe] = stripeRecording.runs;
 const paid = stripe.payment.order;
 const index = stripe.requests.findIndex(r => r.order === paid);
@@ -32,6 +32,35 @@ test('signed Stripe callback, confirmed inventory and worker checks share an ali
     'webhook', 'event', 'paid', 'confirm', 'confirm', 'confirm', 'confirm',
   ]);
   assert.doesNotMatch(JSON.stringify(stripe), /https?:|cs_test_|sk_test_|whsec_|traceId|spanId|orderId|customer_id|[a-f0-9]{24}/i);
+});
+
+test('record 3 links request 3 to its signed callback and both confirmations without changing old links', () => {
+  const select = args => stripeSelection(new URLSearchParams('scenario=stripe' + args), stripeRecording, stripeFullRecording);
+  const { capture, recordId } = select('&record=3');
+  assert.equal(capture, stripeFullRecording);
+  assert.equal(recordId, '3');
+  const [run] = capture.runs;
+  assert.equal(run.capturedAt, '2026-12-26T03:40:30.295Z');
+  assert.equal(run.requests.length, 20);
+  assert.equal(run.traces.length, 20);
+  assert.equal(run.requests[2].order, run.payment.order);
+  assert.equal(run.payment.order, 3);
+  assert.equal(run.snapshots.at(-1).mysql, 5);
+  const traces = run.orderTraces[2];
+  assert.deepEqual(traces.map(t => t.kind), ['webhook', 'confirm', 'confirm']);
+  const groups = [run.traces[2], ...traces.map(t => t.spans)];
+  assert.deepEqual(groups.map(spans => spans.length), [23, 7, 5, 5]);
+  assert.deepEqual(groups.map(spans => Math.max(...spans.map(s => s.start + s.duration))), [46473559, 20306, 670, 1180]);
+  assert.ok(groups.flat().every(s => !s.error && s.parent !== -1));
+  assert.equal(locate('example=paid&trace=webhook', run).index, 2);
+  assert.equal(locate('order=3&trace=checks&attempt=2&span=5', run).span, 5);
+  assert.equal(locate('order=3&trace=checks&attempt=3', run), undefined);
+  assert.equal(select('&order=3&trace=checks&attempt=3').capture, stripeRecording);
+  assert.equal(select('&record=3&record=1').recordId, undefined);
+  assert.doesNotMatch(JSON.stringify(run), /https?:|cs_test_|sk_test_|whsec_|traceId|spanId|orderId|customer_id|[a-f0-9]{24}/i);
+  const corrupt = structuredClone(capture);
+  corrupt.runs[0].traces[2][0].traceId = 'private';
+  assert.throws(() => validateRecording(corrupt, 'stripeFullRecording'));
 });
 
 test('Stripe capture writes only validated data and keeps the previous file on failure', t => {
@@ -69,6 +98,31 @@ test('Stripe capture writes only validated data and keeps the previous file on f
   const partial = structuredClone(stripeRecording);
   partial.runs[0].orderTraces[stripe.release.order - 1] = [];
   assert.doesNotThrow(() => validateRecording(partial, 'stripeRecording'));
+});
+
+test('the Stripe picker and export include only the two complete recordings', () => {
+  const bundle = buildPackage();
+  assert.match(bundle.get('overview.html'), /id="paymentReplay" data-record="3"/);
+  for (const file of ['flash-sale.html', 'flash-sale.zh.html']) {
+    const picker = bundle.get(file).match(/<select id="stripeRecord">([\s\S]*?)<\/select>/)[1];
+    assert.deepEqual([...picker.matchAll(/<option value="([^"]*)"/g)].map(m => m[1]), ['3', '']);
+  }
+  for (const file of ['flash-sale.mjs', 'flash-sale.html', 'flash-sale.zh.html', 'zh.json']) {
+    assert.doesNotMatch(bundle.get(file), /payment-records|callbackPlayer|2026-12-26T03:(08:20|12:08)Z|Callback · (9\.46|22\.34) ms/);
+  }
+  assert.doesNotMatch(bundle.get('flash-sale.mjs'), /(?:cs_test_|[rs]k_test_|whsec_|pi_|ch_|evt_)[A-Za-z0-9]{8,}|checkout\.stripe\.com/);
+});
+
+test('retired Stripe links discard their order, trace and code selection', () => {
+  for (const record of ['1', '2', '3']) {
+    const query = new URLSearchParams('scenario=stripe&record=' + record + '&order=3&trace=webhook&span=7&step=confirm');
+    const { capture, recordId } = stripeSelection(query, stripeRecording, stripeFullRecording);
+    assert.equal(capture, stripeFullRecording);
+    assert.equal(recordId, '3');
+    const target = replayTarget(capture.runs[0], query, recordId);
+    if (record === '3') assert.equal(target.span, 7);
+    else assert.equal(target, undefined);
+  }
 });
 
 test('replay selection uses only local aliases, real trace groups and bounded attempts', () => {

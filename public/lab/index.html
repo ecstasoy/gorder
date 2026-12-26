@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="showcase.css">
   <script defer src="run.js"></script>
   <script defer src="stripe-run.js"></script>
+  <script defer src="stripe-full.js"></script>
   <script defer src="replay-links.js"></script>
   <script defer src="replay.js"></script>
   <script defer src="sources.js"></script>
@@ -80,8 +81,16 @@
       </div>
   <!-- replay -->
     </div>
+    <div class="recordBar">
+      <label id="recordPicker" hidden>Recording
+        <select id="stripeRecord">
+          <option value="3">Latest · 20 requests</option>
+          <option value="">Earlier · 30 requests</option>
+        </select>
+      </label>
+      <button id="showCallback" hidden></button>
+    </div>
     <p class="micro" id="parameters" hidden></p>
-    <button id="showCallback" hidden></button>
   <!-- /replay -->
     <details id="tuning" hidden>
       <summary><b>Parameters</b> <span id="parameterSummary"></span></summary>

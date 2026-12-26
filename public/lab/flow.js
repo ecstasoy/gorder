@@ -121,7 +121,8 @@ function drawFlow() {
     node.onkeydown = event => {
       if (!['Enter', ' '].includes(event.key)) return;
       event.preventDefault();
-      node.onclick();
+      // Use the same bubbling event as a pointer click so the replay URL follows the selection.
+      node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     };
   });
 }

@@ -1,6 +1,32 @@
 // Shared replay
+// Unnumbered links refer to the original 30-request run. Retired recording
+// links open the latest map without reusing another run's order or span.
+function stripeSelection(query, original, latest) {
+  if (latest && query.get('scenario') === 'stripe' && query.getAll('scenario').length === 1 &&
+      query.getAll('record').length === 1) {
+    return { capture: latest, recordId: '3' };
+  }
+  return { capture: original };
+}
+
+function pickRecording(stripe, query, change, original, latest) {
+  $('recordPicker').hidden = !stripe || !latest;
+  if (!stripe) return;
+  const selection = stripeSelection(query, original, latest);
+  const select = $('stripeRecord');
+  select.value = selection.recordId ?? '';
+  select.onchange = () => {
+    const next = new URLSearchParams({ scenario: 'stripe' });
+    if (select.value) next.set('record', select.value);
+    if (query.get('from') === 'stripe') next.set('from', 'stripe');
+    change(next);
+  };
+  return selection;
+}
+
 // A request alias also lets a visitor share a rejection that has no order.
-function replayTarget(run, query) {
+function replayTarget(run, query, recordId) {
+  if (query.has('record') && (query.getAll('record').length !== 1 || query.get('record') !== recordId)) return;
   // Overview examples follow the outcome even after a fresh capture renumbers orders.
   if (query.has('example') && !query.has('order') && !query.has('request')) {
     const example = query.get('example');
@@ -42,28 +68,11 @@ function replayTarget(run, query) {
     step: query.get('step'), events: query.get('view') === 'events' };
 }
 
-function bindReplay(run, scenario, query, navigate, overviewURL, container) {
-  const from = ['redis', 'stock', 'outbox', 'timeout', 'reconcile', 'stripe'].includes(query.get('from')) && query.get('from');
-  const back = $('decisionBack');
-  back.hidden = !overviewURL;
-  if (overviewURL) {
-    const url = new URL(overviewURL, document.baseURI);
-    if (from) url.searchParams.set('decision', from);
-    back.href = url.href;
-    back.textContent = from ? msg('← Back to overview') : msg('← System Overview');
-  }
-  const codeBack = $('codeBack');
-  codeBack.hidden = !from || !overviewURL;
-  if (!codeBack.hidden) {
-    codeBack.href = back.href;
-    codeBack.textContent = back.textContent;
-  }
-  const copy = $('copyReplay');
-  copy.hidden = !navigate;
+function bindReplay(run, scenario, query, navigate, overviewURL, container, recordId) {
   const callback = $('showCallback');
   if (scenario === 'stripe') {
     callback.hidden = false;
-    callback.textContent = msg('View verified callback · Order #{0} →', pad(run.payment.order));
+    callback.textContent = msg('Payment callback · #{0} →', pad(run.payment.order));
     callback.onclick = () => {
       $('seek').value = $('seek').max;
       $('seek').oninput({ target: $('seek') });
@@ -72,7 +81,7 @@ function bindReplay(run, scenario, query, navigate, overviewURL, container) {
       $('traceGroups').querySelector('[data-group=webhook]')?.click();
     };
   }
-  const target = replayTarget(run, query);
+  const target = replayTarget(run, query, recordId);
   if (target) {
     $('grid').children[target.index].click();
     $('trace').click();
@@ -90,9 +99,9 @@ function bindReplay(run, scenario, query, navigate, overviewURL, container) {
     else if (target.events) inspectorPanel('events');
   }
 
-  function sync() {
-    const params = new URLSearchParams();
+  return bindShare(query, navigate, overviewURL, container, params => {
     if (scenario !== 'limited' || !$('journey').hidden) params.set('scenario', scenario);
+    if (recordId) params.set('record', recordId);
     if (!$('journey').hidden) {
       const index = Number($('journey').dataset.index);
       const { order } = run.requests[index];
@@ -107,6 +116,30 @@ function bindReplay(run, scenario, query, navigate, overviewURL, container) {
       if (!$('traceFlow').hidden) params.set('step', flow.route[flow.selected]);
       if (!$('events').hidden) params.set('view', 'events');
     }
+  });
+}
+
+function bindShare(query, navigate, overviewURL, container, selection) {
+  const from = ['redis', 'stock', 'outbox', 'timeout', 'reconcile', 'stripe'].includes(query.get('from')) && query.get('from');
+  const back = $('decisionBack');
+  back.hidden = !overviewURL;
+  if (overviewURL) {
+    const url = new URL(overviewURL, document.baseURI);
+    if (from) url.searchParams.set('decision', from);
+    back.href = url.href;
+    back.textContent = from ? msg('← Back to overview') : msg('← System Overview');
+  }
+  const codeBack = $('codeBack');
+  codeBack.hidden = !from || !overviewURL;
+  if (!codeBack.hidden) {
+    codeBack.href = back.href;
+    codeBack.textContent = back.textContent;
+  }
+  const copy = $('copyReplay');
+  copy.hidden = !navigate;
+  function sync() {
+    const params = new URLSearchParams();
+    selection(params);
     if (from) params.set('from', from);
     navigate?.(params);
   }
@@ -137,9 +170,9 @@ function bindReplay(run, scenario, query, navigate, overviewURL, container) {
     container.removeEventListener('change', changed);
     $('shareURL').hidden = true;
     copy.textContent = msg('Copy replay link');
-    copy.hidden = back.hidden = codeBack.hidden = callback.hidden = true;
+    copy.hidden = back.hidden = codeBack.hidden = $('showCallback').hidden = true;
   };
 }
 
 // Standalone only
-if (typeof module !== 'undefined') module.exports = { replayTarget };
+if (typeof module !== 'undefined') module.exports = { replayTarget, stripeSelection };

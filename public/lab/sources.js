@@ -41,8 +41,8 @@ globalThis.labSources = {
   },
   "api": {
     "file": "order/http.go",
-    "start": 446,
-    "focus": 450,
+    "start": 449,
+    "focus": 453,
     "lines": [
       "\tif err = c.ShouldBindJSON(&req); err != nil {",
       "\t\terr = hErrors.NewWithError(consts.ErrnoBindRequestError, err)",
@@ -94,8 +94,8 @@ globalThis.labSources = {
   },
   "reject": {
     "file": "order/http.go",
-    "start": 488,
-    "focus": 494,
+    "start": 491,
+    "focus": 497,
     "lines": [
       "\tcase redis.FlashReserveDuplicate:",
       "\t\toutcome = \"duplicate\"",
@@ -109,8 +109,8 @@ globalThis.labSources = {
   },
   "publish": {
     "file": "order/http.go",
-    "start": 516,
-    "focus": 518,
+    "start": 519,
+    "focus": 521,
     "lines": [
       "\tmqItems := []broker.FlashSaleItem{{ItemID: info.ProductID, Quantity: req.Quantity}}",
       "\tif pubErr := h.publisher.Publish(ctx, broker.DomainEvent{",
@@ -161,8 +161,10 @@ globalThis.labSources = {
   "write": {
     "file": "order/app/intake/intake.go",
     "start": 107,
-    "focus": 132,
+    "focus": 134,
     "lines": [
+      "\t// WithTransaction 可能重试回调。PullEvents 会清空事件，必须在回调外取一次。",
+      "\tevents := pending.PullEvents()",
       "\tvar created *domain.Order",
       "\ttxErr := s.tx.Run(ctx, func(sCtx context.Context) error {",
       "\t\tc, err := s.orderRepo.Create(sCtx, pending)",
@@ -171,7 +173,7 @@ globalThis.labSources = {
       "\t\t}",
       "\t\tcreated = c",
       "",
-      "\t\trecords, err := eventsToOutboxRecords(c.PullEvents())",
+      "\t\trecords, err := eventsToOutboxRecords(events)",
       "\t\tif err != nil {",
       "\t\t\treturn err",
       "\t\t}",
@@ -194,8 +196,8 @@ globalThis.labSources = {
   },
   "undo": {
     "file": "order/app/intake/intake.go",
-    "start": 134,
-    "focus": 136,
+    "start": 136,
+    "focus": 138,
     "lines": [
       "\tif txErr != nil {",
       "\t\t// 阶段 1 补偿:释放 Reserve。补偿失败只记日志 —— stock 侧有 zombie 扫描兜底。",

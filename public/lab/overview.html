@@ -33,7 +33,7 @@
     <p>Follow an order across four Go services, their data stores and the message broker.</p>
     <div class="overviewLinks">
       <button id="jumpDecisions">Design decisions ↓</button>
-      <a id="paymentReplay" data-decision="stripe" data-scenario="stripe" data-outcome="paid" data-trace="webhook">Replay Stripe payment →</a>
+      <a id="paymentReplay" data-record="3" data-decision="stripe" data-scenario="stripe" data-outcome="paid" data-trace="webhook">Replay Stripe payment →</a>
     </div>
   </div>
   <!-- /replay -->
@@ -158,7 +158,7 @@
       <summary><span>Commit the order and its events together</span><small>MongoDB · Outbox</small></summary>
       <p>Order inserts the order and appends outbox records in one MongoDB transaction. A worker can still publish them if the service stops just after commit.</p>
       <p class="trade"><b>Trade-off</b> Delivery happens later. A retry can send an event twice, so consumers must handle duplicates.</p>
-      <div class="evidence"><a>Follow order creation →</a><a data-code><span>Source</span> <code>intake.go · L132</code></a></div>
+      <div class="evidence"><a>Follow order creation →</a><a data-code><span>Source</span> <code>intake.go · L134</code></a></div>
     </details>
     <details data-decision="timeout" data-scenario="limited" data-outcome="timeout" data-step="cancel" data-trace="claim">
       <summary><span>Cancel only unpaid orders</span><small>RabbitMQ · TTL</small></summary>

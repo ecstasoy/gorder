@@ -42,7 +42,7 @@ updateOrderLink();`,
   },
   'flash-sale': {
     html: 'index.html', blocks: 6, scripts: ['replay', 'flow', 'trace', 'journey', 'lab', 'replay-links'],
-    data: { recording: 'run.json', stripeRecording: 'stripe.json', labSources: 'sources.json' },
+    data: { recording: 'run.json', stripeRecording: 'stripe.json', stripeFullRecording: 'stripe-full.json', labSources: 'sources.json' },
     after: read('flash-sale.js', support),
   },
 };
@@ -96,7 +96,7 @@ const resize = new ResizeObserver(([entry]) => {
 resize.observe(root.querySelector('.gorder'));
 signal.addEventListener('abort', () => resize.disconnect(), { once: true });`);
   return [
-    'export function init({ root, $, signal, pageLinks, linkSource, recording, orderRecording, labSources, msg, locale, stripeRecording, showSource, query, navigate }) {',
+    'export function init({ root, $, signal, pageLinks, linkSource, recording, orderRecording, labSources, msg, locale, stripeRecording, stripeFullRecording, showSource, query, navigate }) {',
     page.before, ...shared, page.after, '}\n',
   ].join('\n');
 }
@@ -146,7 +146,7 @@ export function buildPackage(version = '0.0.0-local.0') {
       files.set(path, JSON.stringify(data[key]) + '\n');
       if (key !== 'labSources') {
         const { revision, modified } = data[key];
-        entry[key === 'stripeRecording' ? key : 'recording'] = { revision, modified };
+        entry[key === 'orderRecording' ? 'recording' : key] = { revision, modified };
       }
     }
     const html = content(name, page);

@@ -6,7 +6,7 @@ const labels = { waiting: msg('Not sent'), sent: msg('Sent'), accepted: msg('Acc
 
 function describeScenario(scenario) {
   const [title, subtitle] = {
-    stripe: [msg('Stripe payment replay'), msg('Follow a verified $1 sandbox payment from Checkout to inventory confirmation and reconciliation. No payment is made during replay.')],
+    stripe: [msg('Stripe payment replay'), msg('A recorded $1 sandbox payment. Replay never charges a card.')],
     limited: [msg('Inventory under load'), msg('Follow concurrent orders from the first stock check to payment or cancellation.')],
     repeat: [msg('Duplicate requests'), msg('Compare repeated attempts by the same diner and see which one gets through.')],
     rollback: [msg('Order rollback'), msg('Follow a failed order as MySQL releases inventory and Redis restores the slot.')],
@@ -44,11 +44,11 @@ function startLab(run, paths) {
   const slowdown = Math.max(1, Math.round(7200 / Math.max(1, end)));
   const github = linkSource && 'https://github.com/ecstasoy/gorder/blob/' + revision + '/internal/';
   const code = {
-    'Activity API': 'order/http.go#L432-L536',
+    'Activity API': 'order/http.go#L435-L539',
     'Redis reservation': 'common/handler/redis/client.go#L146-L170',
     'Queue consumer': 'order/infra/consumer/flash_sale_consumer.go#L106-L127',
-    'Order transaction': 'order/app/intake/intake.go#L97-L140',
-    'Write rollback': 'order/app/intake/intake.go#L134-L139',
+    'Order transaction': 'order/app/intake/intake.go#L97-L142',
+    'Write rollback': 'order/app/intake/intake.go#L136-L141',
     'Redis rollback': 'order/infra/consumer/flash_sale_consumer.go#L116-L156',
     'Confirm': 'order/app/intake/confirm.go#L131-L147',
     ...(stripe && { 'Stripe webhook': 'payment/http.go#L49-L127' }),

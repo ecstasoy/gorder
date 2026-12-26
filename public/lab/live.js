@@ -63,7 +63,14 @@ function adjustLimits() {
 let returned = new URLSearchParams(location.search).get('checkout');
 if (enabled && returned) history.replaceState(null, '', '/');
 
-function showResult(run) {
+function navigateReplay(params) {
+  const url = new URL(location.href);
+  url.search = params;
+  url.hash = '';
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+function showResult(run, recordId) {
   const paths = verify(run);
   linkSource = run.modified === false;
   dispose = startLab(run, paths);
@@ -76,15 +83,10 @@ function showResult(run) {
     const scenario = run.payment ? 'stripe' : run.scenario;
     const query = replayQuery.get('scenario') === scenario ? replayQuery : new URLSearchParams();
     replayQuery = new URLSearchParams();
-    const unbind = globalThis.bindReplay?.(run, scenario, query, params => {
-      const url = new URL(location.href);
-      url.search = params;
-      url.hash = '';
-      if (url.href !== location.href) history.replaceState(history.state, '', url);
-    }, 'overview.html', document);
+    const unbind = globalThis.bindReplay?.(run, scenario, query, navigateReplay, 'overview.html', document, recordId);
     const stop = dispose;
     dispose = () => { unbind?.(); stop(); };
-    const name = run.payment ? 'stripe-run.js' : 'run.js';
+    const name = recordId ? 'stripe-full.js' : run.payment ? 'stripe-run.js' : 'run.js';
     $('download').href = name;
     $('download').download = name;
     $('download').textContent = 'Download recording ↓';
@@ -124,7 +126,11 @@ function renderPage() {
   $('settingsFields').disabled = busy();
   const settings = readSettings(scenario);
   if (!settings && live && !busy()) $('tuning').open = true;
-  const capture = stripeReplay ? globalThis.stripeRecording : globalThis.recording;
+  const selection = globalThis.pickRecording?.(stripeReplay, replayQuery, next => {
+    replayQuery = next;
+    renderPage();
+  }, globalThis.stripeRecording, globalThis.stripeFullRecording);
+  const capture = selection?.capture ?? (stripeReplay ? globalThis.stripeRecording : globalThis.recording);
   const recorded = !live && capture.runs.find(r => r.scenario === scenario);
   const config = recorded ? { ...experimentSettings(scenario, recorded.settings, recorded.payment?.provider === 'stripe'), seconds: recorded.timeout / 1000 }
     : (busy() || result) && state.settings ? state.settings : settings ?? experimentSettings(scenario);
@@ -153,7 +159,7 @@ function renderPage() {
   try {
     if (!live) {
       const { revision, modified } = capture;
-      showResult({ ...recorded, revision, modified });
+      showResult({ ...recorded, revision, modified }, selection?.recordId);
     } else if (result) {
       const run = state.run;
       showResult(run);
@@ -352,7 +358,12 @@ function openCheckout() {
 }
 
 buttons.forEach((button, i) => {
-  button.onclick = () => { selected = i; adjustLimits(); renderPage(); };
+  button.onclick = () => {
+    selected = i;
+    if (i === scenarios.length && globalThis.stripeFullRecording) replayQuery = new URLSearchParams({ scenario: 'stripe', record: '3' });
+    adjustLimits();
+    renderPage();
+  };
 });
 $('replayMode').onclick = () => { live = false; renderPage(); };
 $('configureLive').onclick = () => {

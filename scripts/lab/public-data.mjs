@@ -138,7 +138,7 @@ function ordinary(run, index) {
 }
 
 export function validateRecording(data, name) {
-  const stripe = name === 'stripeRecording';
+  const stripe = name === 'stripeRecording' || name === 'stripeFullRecording';
   check(stripe || name === 'recording' || name === 'orderRecording', 'recording type');
   fields(data, 'revision modified runs');
   check(typeof data.revision === 'string' && /^[a-f0-9]{40}$/.test(data.revision) &&
@@ -154,7 +154,7 @@ export function validateRecording(data, name) {
 // Source text is free-form. Pin reviewed excerpts so newly generated literals
 // or comments cannot be published automatically with a refreshed recording.
 export function validateSources(text) {
-  const reviewed = '054ff538e7434c1252316379f4cfc0465f66f9901b3bfc9b5f000e569b3d487a';
+  const reviewed = '4ac8e62d628ff853af44828182950ef713e4461665470a4bcc5f6137e6f4ec70';
   check(createHash('sha256').update(text).digest('hex') === reviewed, 'sources.js (review changes before updating the digest)');
   return parseRecording(text, 'labSources');
 }
@@ -164,10 +164,12 @@ export function publicData(directory) {
   const recording = parseRecording(read('run.js'), 'recording');
   const orderRecording = parseRecording(read('orders.js'), 'orderRecording');
   const stripeRecording = parseRecording(read('stripe-run.js'), 'stripeRecording');
+  const stripeFullRecording = parseRecording(read('stripe-full.js'), 'stripeFullRecording');
+  validateRecording(stripeFullRecording, 'stripeFullRecording');
   validateRecording(stripeRecording, 'stripeRecording');
   validateRecording(recording, 'recording');
   validateRecording(orderRecording, 'orderRecording');
-  return { recording, orderRecording, stripeRecording, labSources: validateSources(read('sources.js')) };
+  return { recording, orderRecording, stripeRecording, stripeFullRecording, labSources: validateSources(read('sources.js')) };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
